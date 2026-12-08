@@ -48,9 +48,15 @@ def load_to_sqlite() -> sqlite3.Connection:
 
 
 def run_sql_kpis(conn: sqlite3.Connection) -> dict:
-    # read and split queries by semicolon (simple)
+    # read and split queries by semicolon (simple), ignoring leading comment lines
     sql_text = (SQL_DIR / "02_kpi_queries.sql").read_text()
-    blocks = [b.strip() for b in sql_text.split(";") if b.strip() and b.strip().lower().startswith(("select", "with"))]
+    raw_blocks = [b.strip() for b in sql_text.split(";") if b.strip()]
+    blocks = []
+    for b in raw_blocks:
+        lines = [line for line in b.splitlines() if not line.strip().startswith("--")]
+        stmt = "\n".join(lines).strip()
+        if stmt.lower().startswith(("select", "with")):
+            blocks.append(stmt)
     results = {}
     names = [
         "overall",
@@ -62,6 +68,8 @@ def run_sql_kpis(conn: sqlite3.Connection) -> dict:
     ]
     for name, q in zip(names, blocks):
         results[name] = pd.read_sql_query(q, conn)
+    if len(results) != len(names):
+        raise RuntimeError(f"Expected {len(names)} KPI queries, parsed {len(results)}")
     return results
 
 

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Advisor Growth Analytics | Prakamya Osho</title>
+  <meta name="description" content="Consulting-style advisor growth analytics case study (Python + SQL): segmentation, propensity scoring, KPI SQL, and client-ready recommendations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0b1020;--card:#121a2f;--muted:#9fb0d0;--text:#eef3ff;--accent:#6ee7b7;--accent2:#60a5fa;--line:#223055;--warn:#fbbf24}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#0b1020 0%,#0f1730 100%);color:var(--text);line-height:1.55}
+    .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+    .hero{padding:36px 0 10px;display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end}
+    .badge{display:inline-block;background:#13213f;border:1px solid #2a3f70;color:#b9d5ff;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;margin-bottom:14px}
+    h1{font-size:42px;line-height:1.1;margin:0 0 14px;letter-spacing:-.02em}
+    .sub{color:var(--muted);font-size:17px;max-width:760px;margin:0}
+    .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+    .pill{background:#16223d;border:1px solid var(--line);padding:8px 12px;border-radius:10px;font-size:13px;color:#d7e6ff}
+    .pill b{color:#fff}
+    .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px}
+    .btn.primary{background:var(--accent);color:#052016}
+    .btn.secondary{background:#18233f;color:#fff;border:1px solid #2d4478}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 10px}
+    .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+    .kpi .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+    .kpi .value{font-size:30px;font-weight:800;margin-top:6px}
+    .kpi .note{font-size:12px;color:#9db3d8;margin-top:6px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+    .card h2{margin:0 0 10px;font-size:20px}
+    .card h3{margin:0 0 8px;font-size:16px}
+    .card p,.card li{color:#d5e2fb;font-size:14px}
+    .card ul{margin:8px 0 0 18px;padding:0}
+    .full{grid-column:1/-1}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .tag{display:inline-block;font-size:11px;font-weight:700;padding:5px 8px;border-radius:6px;background:#1a2a4a;color:#9fd1ff;margin-right:6px;margin-bottom:6px}
+    .sql-block{background:#0a1224;border:1px solid #22345d;border-radius:10px;padding:14px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#cfe1ff;line-height:1.6}
+    .fig{width:100%;border-radius:10px;border:1px solid #2a3b61;background:#0a1224}
+    .fig-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    figure{margin:0} figcaption{font-size:12px;color:var(--muted);margin-top:8px}
+    .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+    .step{background:#172544;border:1px solid #2a4070;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600}
+    .arrow{color:#7ea6e6;font-weight:700}
+    .footer{margin-top:28px;color:#93a7c9;font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+    .conf{background:#1a1a10;border:1px solid #5a4a1a;color:#ffe7a3;padding:14px 16px;border-radius:10px;font-size:13px}
+    a{color:#8ec5ff}
+    @media (max-width:900px){.hero,.grid,.two,.fig-grid,.kpis{grid-template-columns:1fr} h1{font-size:34px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="badge">PYTHON + SQL • INSIGHTS & ANALYTICS CASE STUDY</div>
+        <h1>Advisor Growth Analytics</h1>
+        <p class="sub">A consulting-style commercial analytics project: identify funnel drop-offs, segment advisors, score conversion propensity, and produce client-ready actions to improve activation and premium revenue.</p>
+        <div class="meta">
+          <span class="pill"><b>Author:</b> Prakamya Osho</span>
+          <span class="pill"><b>Tools:</b> Python, SQL (SQLite), pandas, scikit-learn</span>
+          <span class="pill"><b>Focus:</b> ZS Insights & Analytics / Decision Analytics</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn primary" href="https://github.com/Prakamyaosho/advisor-growth-analytics" target="_blank" rel="noopener">View GitHub Repo</a>
+          <a class="btn secondary" href="#results">See results & charts</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Business question</h3>
+        <p style="margin:0">A distributor channel has 5,000+ advisors, but activation and revenue are uneven. Leadership needs to know: <b>which advisors to prioritize, what drives conversion, and where the funnel leaks</b>—so outreach effort converts into measurable premium growth.</p>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis">
+      <div class="kpi"><div class="label">Advisors analyzed</div><div class="value" id="k-advisors">5,200</div><div class="note">Synthetic advisor-month records (6 months)</div></div>
+      <div class="kpi"><div class="label">Activation rate</div><div class="value" id="k-activation">—</div><div class="note">Advisors with ≥1 policy sold</div></div>
+      <div class="kpi"><div class="label">Model AUC</div><div class="value" id="k-auc">—</div><div class="note">Interpretable Logistic Regression propensity model</div></div>
+      <div class="kpi"><div class="label">Top-20% lift</div><div class="value" id="k-lift">—</div><div class="note">Conversion lift vs baseline (targeting view)</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>What I did (end-to-end)</h2>
+        <div class="flow">
+          <span class="step">Business problem</span><span class="arrow">→</span>
+          <span class="step">SQL schema + KPIs</span><span class="arrow">→</span>
+          <span class="step">Python EDA</span><span class="arrow">→</span>
+          <span class="step">Segmentation</span><span class="arrow">→</span>
+          <span class="step">Propensity model</span><span class="arrow">→</span>
+          <span class="step">Recommendations</span>
+        </div>
+        <ul>
+          <li><b>Data layer (SQL):</b> modeled <code>advisors</code>, <code>activity_logs</code>, <code>campaign_touches</code>, <code>policies</code>.</li>
+          <li><b>KPI queries:</b> activation, lead→quote→policy funnel, region/tier revenue, campaign response, prioritization list.</li>
+          <li><b>Segmentation:</b> KMeans behavioral segments (Top Performers / High Potential / Emerging / Dormant).</li>
+          <li><b>Propensity:</b> Logistic Regression (interpretable drivers) + decile lift for targeting.</li>
+          <li><b>Output:</b> executive summary with actions, expected impact, and assumptions.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Why this fits ZS Insights & Analytics</h2>
+        <div>
+          <span class="tag">Structured problem-solving</span>
+          <span class="tag">Python</span>
+          <span class="tag">SQL</span>
+          <span class="tag">Advanced Excel logic / KPIs</span>
+          <span class="tag">Statistical analysis</span>
+          <span class="tag">Segmentation</span>
+          <span class="tag">Propensity modeling</span>
+          <span class="tag">Data storytelling</span>
+          <span class="tag">Client-ready recommendations</span>
+        </div>
+        <ul>
+          <li>Translates an ambiguous business question into measurable KPIs and an analysis plan.</li>
+          <li>Uses <b>SQL</b> for transparent metric definitions and <b>Python</b> for modeling/analysis.</li>
+          <li>Chooses an <b>interpretable</b> model (Logistic Regression) so drivers can be explained to stakeholders.</li>
+          <li>Ends with an <b>actionable prioritization</b> (who to target, what to do next), not just charts.</li>
+        </ul>
+      </div>
+
+      <div class="card full">
+        <h2>SQL examples (real queries from the project)</h2>
+        <div class="two">
+          <div>
+            <h3>Funnel drop-off (leads → quotes → policies)</h3>
+            <div class="sql-block">SELECT
+  a.month,
+  SUM(a.leads_assigned) AS leads_assigned,
+  SUM(a.quotes_shared)  AS quotes_shared,
+  SUM(a.followups)      AS followups,
+  SUM(p.policies_sold)  AS policies_sold,
+  ROUND(1.0*SUM(a.quotes_shared)/NULLIF(SUM(a.leads_assigned),0),4) AS lead_to_quote_rate,
+  ROUND(1.0*SUM(p.policies_sold)/NULLIF(SUM(a.quotes_shared),0),4)  AS quote_to_policy_rate
+FROM activity_logs a
+LEFT JOIN policies p
+  ON a.advisor_id=p.advisor_id AND a.month=p.month
+GROUP BY a.month ORDER BY a.month;</div>
+          </div>
+          <div>
+            <h3>Prioritization: high-potential, under-activated advisors</h3>
+            <div class="sql-block">-- advisors with enough leads/follow-ups but low conversion
+SELECT advisor_id, region, city_tier, leads_assigned,
+       quotes_shared, followups, policies_sold, premium_amount
+FROM advisor_perf
+WHERE leads_assigned >= 20
+  AND policies_sold &lt;= 1
+  AND followups >= 10
+ORDER BY leads_assigned DESC, quotes_shared DESC
+LIMIT 50;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card full" id="results">
+        <h2>Results & charts (generated from the Python run)</h2>
+        <p style="margin-top:0">These figures are produced by <code>src/run_analysis.py</code> on the synthetic dataset (end-to-end: data → SQLite/SQL → segmentation → propensity → charts).</p>
+        <div class="fig-grid">
+          <figure>
+            <img class="fig" src="figures/funnel_trend.png" alt="Monthly funnel trend chart" />
+            <figcaption><b>Funnel trend.</b> Tracks leads, quotes and policies by month to locate drop-off.</figcaption>
+          </figure>
+          <figure>
+            <img class="fig" src="figures/revenue_by_segment.png" alt="Revenue by segment chart" />
+            <figcaption><b>Premium by segment.</b> Shows where revenue concentrates and which segments to nurture.</figcaption>
+          </figure>
+          <figure>
+            <img class="fig" src="figures/propensity_drivers.png" alt="Propensity drivers chart" />
+            <figcaption><b>Conversion drivers.</b> Logistic regression coefficients (interpretable, directional impact).</figcaption>
+          </figure>
+          <figure>
+            <img class="fig" src="figures/decile_lift.png" alt="Decile lift chart" />
+            <figcaption><b>Targeting lift.</b> Conversion rate by propensity decile vs baseline — supports prioritization.</figcaption>
+          </figure>
+        </div>
+        <figure style="margin-top:18px;max-width:560px">
+          <img class="fig" src="figures/roc_curve.png" alt="ROC curve" />
+          <figcaption><b>Model ROC curve.</b> Propensity model discrimination (AUC shown in KPI card above).</figcaption>
+        </figure>
+      </div>
+
+      <div class="card">
+        <h2>Recommendations (client-style)</h2>
+        <ul>
+          <li><b>Prioritize the top-propensity, high-lead/low-conversion advisors</b> for RM outreach (action list exported as <code>reports/priority_advisors.csv</code>).</li>
+          <li><b>Fix the quote→policy leak</b> with a 24–48 hr follow-up playbook and nudges triggered after quote share.</li>
+          <li><b>Enable the “High Potential (Nurture)” segment</b> with targeted training; track weekly activation/conversion KPIs.</li>
+          <li><b>Measure impact</b> via A/B outreach on top deciles; track incremental conversion, premium, and cost per converted advisor.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Assumptions & limitations</h2>
+        <div class="conf">
+          <b>Confidentiality:</b> Original/real company data could not be used due to existing company policies and confidentiality constraints. This project uses fully synthetic, patterned data for demonstration only.
+        </div>
+        <ul>
+          <li>Propensity model is illustrative (not production-grade).</li>
+          <li>Logistic Regression chosen for interpretability (client-friendly driver explanation).</li>
+          <li>Real deployment would need time-based validation, leakage checks, calibration, and CRM/ops integration.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div><b>Prakamya Osho</b> · <a href="https://github.com/Prakamyaosho/advisor-growth-analytics" target="_blank" rel="noopener">github.com/Prakamyaosho/advisor-growth-analytics</a> · <a href="https://www.linkedin.com/in/prakamya-o-4025641aa/" target="_blank" rel="noopener">LinkedIn</a></div>
+      <div style="margin-top:6px">Built as a ZS Insights & Analytics / Decision Analytics portfolio case study. Synthetic data only.</div>
+    </div>
+  </div>
+
+  <script>
+    fetch('model_metrics.json').then(r=>r.ok?r.json():null).then(m=>{
+      if(!m) return;
+      const pct = x => (x*100).toFixed(1)+'%';
+      document.getElementById('k-auc').textContent = (m.auc||0).toFixed(3);
+      document.getElementById('k-lift').textContent = (m.top20_lift_vs_baseline||0).toFixed(2)+'x';
+      document.getElementById('k-activation').textContent = pct(m.baseline_conversion_rate||0);
+    }).catch(()=>{});
+  </script>
+</body>
+</html>
