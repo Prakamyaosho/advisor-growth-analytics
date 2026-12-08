@@ -6,217 +6,483 @@
   <title>Advisor Growth Analytics | Prakamya Osho</title>
   <meta name="description" content="Consulting-style advisor growth analytics case study (Python + SQL): segmentation, propensity scoring, KPI SQL, and client-ready recommendations." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/countup.js@2.8.0/dist/countUp.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js"></script>
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
   <style>
-    :root{--bg:#0b1020;--card:#121a2f;--muted:#9fb0d0;--text:#eef3ff;--accent:#6ee7b7;--accent2:#60a5fa;--line:#223055;--warn:#fbbf24}
-    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#0b1020 0%,#0f1730 100%);color:var(--text);line-height:1.55}
-    .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
-    .hero{padding:36px 0 10px;display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end}
-    .badge{display:inline-block;background:#13213f;border:1px solid #2a3f70;color:#b9d5ff;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;margin-bottom:14px}
-    h1{font-size:42px;line-height:1.1;margin:0 0 14px;letter-spacing:-.02em}
-    .sub{color:var(--muted);font-size:17px;max-width:760px;margin:0}
-    .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-    .pill{background:#16223d;border:1px solid var(--line);padding:8px 12px;border-radius:10px;font-size:13px;color:#d7e6ff}
+    :root{
+      --bg:#070b18; --bg2:#0d1428; --card:rgba(18,26,52,.72); --card2:rgba(20,30,60,.55);
+      --muted:#9fb0d0; --text:#eef3ff; --accent:#6ee7b7; --accent2:#60a5fa; --accent3:#a78bfa; --pink:#f472b6;
+      --line:rgba(120,160,255,.14); --glow:0 10px 40px rgba(96,165,250,.18);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(1200px 600px at 10% -10%, rgba(96,165,250,.18), transparent 60%), radial-gradient(900px 500px at 90% 10%, rgba(167,139,250,.16), transparent 60%), linear-gradient(180deg,#070b18 0%,#0d1428 100%);color:var(--text);line-height:1.55;overflow-x:hidden}
+    #tsparticles{position:fixed;inset:0;z-index:0;pointer-events:none}
+    .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 70px;position:relative;z-index:2}
+    .nav{display:flex;justify-content:space-between;align-items:center;padding:10px 0 6px;position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(7,11,24,.85),rgba(7,11,24,.35));border-bottom:1px solid rgba(255,255,255,.04);margin:-28px -22px 0;padding:14px 22px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}
+    .brand-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 18px rgba(110,231,183,.9)}
+    .nav-links{display:flex;gap:18px;align-items:center}
+    .nav-links a{color:#cfe0ff;text-decoration:none;font-size:13px;font-weight:600;opacity:.9}
+    .nav-links a:hover{color:#fff;opacity:1}
+    .hero{padding:54px 0 18px;display:grid;grid-template-columns:1.35fr .95fr;gap:28px;align-items:center}
+    .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(19,33,63,.7);border:1px solid rgba(96,165,250,.35);color:#b9d5ff;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.05em;margin-bottom:16px;backdrop-filter:blur(6px)}
+    .badge .pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 rgba(110,231,183,.7);animation:pulse 1.8s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(110,231,183,.8)}70%{box-shadow:0 0 0 10px rgba(110,231,183,0)}100%{box-shadow:0 0 0 0 rgba(110,231,183,0)}}
+    h1{font-size:52px;line-height:1.05;margin:0 0 16px;letter-spacing:-.03em;font-weight:900}
+    .grad{background:linear-gradient(135deg,#fff 0%,#9fd1ff 45%,#86efc8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .sub{color:var(--muted);font-size:18px;max-width:760px;margin:0}
+    .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+    .pill{background:rgba(22,34,61,.75);border:1px solid var(--line);padding:9px 13px;border-radius:10px;font-size:13px;color:#d7e6ff;backdrop-filter:blur(6px)}
     .pill b{color:#fff}
-    .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
-    .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px}
-    .btn.primary{background:var(--accent);color:#052016}
-    .btn.secondary{background:#18233f;color:#fff;border:1px solid #2d4478}
-    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 10px}
-    .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+    .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 18px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease}
+    .btn:hover{transform:translateY(-2px)}
+    .btn.primary{background:linear-gradient(135deg,#6ee7b7,#34d399);color:#052016;box-shadow:0 10px 30px rgba(110,231,183,.25)}
+    .btn.secondary{background:rgba(24,35,63,.8);color:#fff;border:1px solid #35508d}
+    .btn.secondary:hover{border-color:#6ea8ff;box-shadow:0 8px 24px rgba(96,165,250,.18)}
+    .hero-card{background:linear-gradient(180deg,rgba(24,36,70,.8),rgba(14,22,44,.85));border:1px solid rgba(120,160,255,.18);border-radius:20px;padding:24px;box-shadow:var(--glow);backdrop-filter:blur(10px)}
+    .hero-card h3{margin:0 0 10px;font-size:18px}
+    .hero-card p{margin:0;color:#d5e2fb;font-size:14px}
+    .mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+    .mini{background:rgba(10,18,38,.7);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .mini .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+    .mini .v{font-size:24px;font-weight:800;margin-top:4px;color:#fff}
+
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:26px 0 10px}
+    .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.18);position:relative;overflow:hidden}
+    .kpi:before{content:"";position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle, rgba(96,165,250,.25), transparent 70%)}
     .kpi .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-    .kpi .value{font-size:30px;font-weight:800;margin-top:6px}
-    .kpi .note{font-size:12px;color:#9db3d8;margin-top:6px}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-    .card h2{margin:0 0 10px;font-size:20px}
-    .card h3{margin:0 0 8px;font-size:16px}
+    .kpi .value{font-size:34px;font-weight:900;margin-top:8px;line-height:1}
+    .kpi .note{font-size:12px;color:#9db3d8;margin-top:8px}
+    .kpi .delta{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:12px;font-weight:700;color:#86efc8;background:rgba(110,231,183,.1);padding:4px 8px;border-radius:999px}
+
+    .section{margin-top:34px}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:14px}
+    .section-head h2{margin:0;font-size:28px;letter-spacing:-.01em}
+    .section-head p{margin:0;color:var(--muted);font-size:14px;max-width:700px}
+
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.16)}
+    .card h2,.card h3{margin:0 0 10px}
+    .card h3{font-size:18px}
     .card p,.card li{color:#d5e2fb;font-size:14px}
     .card ul{margin:8px 0 0 18px;padding:0}
     .full{grid-column:1/-1}
     .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-    .tag{display:inline-block;font-size:11px;font-weight:700;padding:5px 8px;border-radius:6px;background:#1a2a4a;color:#9fd1ff;margin-right:6px;margin-bottom:6px}
-    .sql-block{background:#0a1224;border:1px solid #22345d;border-radius:10px;padding:14px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#cfe1ff;line-height:1.6}
-    .fig{width:100%;border-radius:10px;border:1px solid #2a3b61;background:#0a1224}
-    .fig-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-    figure{margin:0} figcaption{font-size:12px;color:var(--muted);margin-top:8px}
-    .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
-    .step{background:#172544;border:1px solid #2a4070;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600}
-    .arrow{color:#7ea6e6;font-weight:700}
-    .footer{margin-top:28px;color:#93a7c9;font-size:13px;border-top:1px solid var(--line);padding-top:18px}
-    .conf{background:#1a1a10;border:1px solid #5a4a1a;color:#ffe7a3;padding:14px 16px;border-radius:10px;font-size:13px}
-    a{color:#8ec5ff}
-    @media (max-width:900px){.hero,.grid,.two,.fig-grid,.kpis{grid-template-columns:1fr} h1{font-size:34px}}
+    .tag{display:inline-block;font-size:11px;font-weight:700;padding:6px 10px;border-radius:8px;background:rgba(96,165,250,.12);color:#a9d4ff;margin:0 6px 8px 0;border:1px solid rgba(96,165,250,.18)}
+    .tag.green{background:rgba(110,231,183,.1);color:#9af0c8;border-color:rgba(110,231,183,.2)}
+    .tag.purple{background:rgba(167,139,250,.12);color:#d4c4ff;border-color:rgba(167,139,250,.2)}
+
+    .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+    .step{background:linear-gradient(180deg,#1a2a50,#14213f);border:1px solid #2d4478;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:700;color:#e8f1ff}
+    .arrow{color:#7ea6e6;font-weight:800}
+
+    .chart-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.16)}
+    .chart-card h3{margin:0 0 4px;font-size:17px}
+    .chart-card p{margin:0 0 14px;color:var(--muted);font-size:13px}
+    .chart-wrap{position:relative;height:320px;width:100%}
+    .chart-wrap.small{height:280px}
+
+    .sql-block{background:#0a1224;border:1px solid #22345d;border-radius:12px;padding:16px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#cfe1ff;line-height:1.7;position:relative}
+    .sql-label{position:absolute;top:10px;right:12px;font-size:10px;font-weight:700;color:#7fa3d8;background:#162545;padding:4px 8px;border-radius:6px;letter-spacing:.05em}
+
+    .impact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:10px}
+    .impact{background:rgba(10,18,36,.65);border:1px solid var(--line);border-radius:14px;padding:18px}
+    .impact .num{font-size:28px;font-weight:900;color:#fff}
+    .impact .num span{color:var(--accent)}
+    .impact .lbl{font-size:13px;color:#cfe0fb;margin-top:6px}
+
+    .reco{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+    .reco:last-child{border-bottom:none;padding-bottom:0}
+    .reco-num{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent2),var(--accent3));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:0 0 28px}
+    .reco p{margin:0;font-size:14px;color:#d8e6ff}
+    .conf{background:rgba(40,32,10,.55);border:1px solid #6a5620;color:#ffe7a3;padding:14px 16px;border-radius:12px;font-size:13px}
+    .footer{margin-top:34px;color:#93a7c9;font-size:13px;border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .footer a{color:#8ec5ff;text-decoration:none}
+    .live-pill{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#bfead5}
+    .live-dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
+    @media (max-width:980px){.hero,.grid,.two,.kpis,.impact-grid{grid-template-columns:1fr 1fr} h1{font-size:40px}.chart-wrap{height:280px}}
+    @media (max-width:700px){.hero,.grid,.two,.kpis,.impact-grid,.mini-stats{grid-template-columns:1fr} h1{font-size:34px}.nav-links{display:none}.section-head{flex-direction:column;align-items:flex-start}}
   </style>
 </head>
 <body>
+  <div id="tsparticles"></div>
   <div class="wrap">
-    <div class="hero">
-      <div>
-        <div class="badge">PYTHON + SQL • INSIGHTS & ANALYTICS CASE STUDY</div>
-        <h1>Advisor Growth Analytics</h1>
-        <p class="sub">A consulting-style commercial analytics project: identify funnel drop-offs, segment advisors, score conversion propensity, and produce client-ready actions to improve activation and premium revenue.</p>
+    <nav class="nav">
+      <div class="brand"><span class="brand-dot"></span> Prakamya Osho <span style="color:#7f95b8;font-weight:600">/ Analytics Portfolio</span></div>
+      <div class="nav-links">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#analysis">Analysis</a>
+        <a href="#sql">SQL</a>
+        <a href="#impact">Impact</a>
+        <a href="https://github.com/Prakamyaosho/advisor-growth-analytics" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div data-aos="fade-right" data-aos-duration="800">
+        <div class="badge"><span class="pulse"></span> PYTHON + SQL • INSIGHTS & ANALYTICS CASE STUDY</div>
+        <h1><span class="grad">Advisor Growth</span><br/>Analytics Dashboard</h1>
+        <p class="sub">A consulting-style commercial analytics project: identify funnel drop-offs, segment advisors, score conversion propensity, and deliver client-ready actions to improve activation and premium revenue.</p>
         <div class="meta">
           <span class="pill"><b>Author:</b> Prakamya Osho</span>
-          <span class="pill"><b>Tools:</b> Python, SQL (SQLite), pandas, scikit-learn</span>
-          <span class="pill"><b>Focus:</b> ZS Insights & Analytics / Decision Analytics</span>
+          <span class="pill"><b>Stack:</b> Python, SQL (SQLite), pandas, scikit-learn</span>
+          <span class="pill"><b>Fit:</b> ZS Insights & Analytics / Decision Analytics</span>
         </div>
         <div class="cta-row">
-          <a class="btn primary" href="https://github.com/Prakamyaosho/advisor-growth-analytics" target="_blank" rel="noopener">View GitHub Repo</a>
-          <a class="btn secondary" href="#results">See results & charts</a>
+          <a class="btn primary" href="https://github.com/Prakamyaosho/advisor-growth-analytics" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            View GitHub Repo
+          </a>
+          <a class="btn secondary" href="#dashboard">Explore Dashboard ↓</a>
         </div>
       </div>
-      <div class="card">
-        <h3>Business question</h3>
-        <p style="margin:0">A distributor channel has 5,000+ advisors, but activation and revenue are uneven. Leadership needs to know: <b>which advisors to prioritize, what drives conversion, and where the funnel leaks</b>—so outreach effort converts into measurable premium growth.</p>
-      </div>
-    </div>
-
-    <div class="kpis" id="kpis">
-      <div class="kpi"><div class="label">Advisors analyzed</div><div class="value" id="k-advisors">5,200</div><div class="note">Synthetic advisor-month records (6 months)</div></div>
-      <div class="kpi"><div class="label">Activation rate</div><div class="value" id="k-activation">—</div><div class="note">Advisors with ≥1 policy sold</div></div>
-      <div class="kpi"><div class="label">Model AUC</div><div class="value" id="k-auc">—</div><div class="note">Interpretable Logistic Regression propensity model</div></div>
-      <div class="kpi"><div class="label">Top-20% lift</div><div class="value" id="k-lift">—</div><div class="note">Conversion lift vs baseline (targeting view)</div></div>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h2>What I did (end-to-end)</h2>
-        <div class="flow">
-          <span class="step">Business problem</span><span class="arrow">→</span>
-          <span class="step">SQL schema + KPIs</span><span class="arrow">→</span>
-          <span class="step">Python EDA</span><span class="arrow">→</span>
-          <span class="step">Segmentation</span><span class="arrow">→</span>
-          <span class="step">Propensity model</span><span class="arrow">→</span>
-          <span class="step">Recommendations</span>
+      <div class="hero-card" data-aos="fade-left" data-aos-duration="800" data-tilt data-tilt-max="6" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.08">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h3 style="margin:0">Business Question</h3>
+          <span class="live-pill"><span class="live-dot"></span>Live metrics from model run</span>
         </div>
-        <ul>
-          <li><b>Data layer (SQL):</b> modeled <code>advisors</code>, <code>activity_logs</code>, <code>campaign_touches</code>, <code>policies</code>.</li>
-          <li><b>KPI queries:</b> activation, lead→quote→policy funnel, region/tier revenue, campaign response, prioritization list.</li>
-          <li><b>Segmentation:</b> KMeans behavioral segments (Top Performers / High Potential / Emerging / Dormant).</li>
-          <li><b>Propensity:</b> Logistic Regression (interpretable drivers) + decile lift for targeting.</li>
-          <li><b>Output:</b> executive summary with actions, expected impact, and assumptions.</li>
-        </ul>
+        <p>A distributor channel has 5,000+ advisors, but activation and revenue are uneven. Leadership needs to know: <b style="color:#fff">which advisors to prioritize, what drives conversion, and where the funnel leaks</b>—so outreach effort converts into measurable premium growth.</p>
+        <div class="mini-stats">
+          <div class="mini"><div class="k">Total Premium (6 mo)</div><div class="v">₹<span id="mini-premium">508.7</span>M</div></div>
+          <div class="mini"><div class="k">Policies Sold</div><div class="v" id="mini-policies">26,322</div></div>
+          <div class="mini"><div class="k">Active Advisors</div><div class="v" id="mini-active">4,687</div></div>
+          <div class="mini"><div class="k">Model</div><div class="v" style="font-size:18px;margin-top:8px">Logistic Regression</div></div>
+        </div>
       </div>
+    </section>
 
-      <div class="card">
-        <h2>Why this fits ZS Insights & Analytics</h2>
+    <section class="kpis" id="dashboard">
+      <div class="kpi" data-aos="zoom-in" data-aos-delay="0" data-tilt data-tilt-max="8">
+        <div class="label">Advisors Analyzed</div>
+        <div class="value" id="k-advisors">0</div>
+        <div class="note">Synthetic advisor-month records (6 months)</div>
+        <div class="delta">31,200 activity rows</div>
+      </div>
+      <div class="kpi" data-aos="zoom-in" data-aos-delay="100" data-tilt data-tilt-max="8">
+        <div class="label">Activation Rate</div>
+        <div class="value" id="k-activation">0%</div>
+        <div class="note">Advisors with ≥1 policy sold</div>
+        <div class="delta">4,687 / 5,200 active</div>
+      </div>
+      <div class="kpi" data-aos="zoom-in" data-aos-delay="200" data-tilt data-tilt-max="8">
+        <div class="label">Model AUC</div>
+        <div class="value" id="k-auc">0.000</div>
+        <div class="note">Interpretable Logistic Regression propensity model</div>
+        <div class="delta">ROC-AUC on holdout</div>
+      </div>
+      <div class="kpi" data-aos="zoom-in" data-aos-delay="300" data-tilt data-tilt-max="8">
+        <div class="label">Top-20% Lift</div>
+        <div class="value" id="k-lift">0.00x</div>
+        <div class="note">Conversion lift vs baseline (targeting view)</div>
+        <div class="delta">Priority targeting action</div>
+      </div>
+    </section>
+    <section class="section" id="analysis">
+      <div class="section-head" data-aos="fade-up">
         <div>
-          <span class="tag">Structured problem-solving</span>
-          <span class="tag">Python</span>
-          <span class="tag">SQL</span>
-          <span class="tag">Advanced Excel logic / KPIs</span>
-          <span class="tag">Statistical analysis</span>
-          <span class="tag">Segmentation</span>
-          <span class="tag">Propensity modeling</span>
-          <span class="tag">Data storytelling</span>
-          <span class="tag">Client-ready recommendations</span>
+          <h2>Performance Dashboard</h2>
+          <p>Interactive charts rendered from the actual Python + SQL model run (synthetic data; real company data restricted by policy).</p>
         </div>
-        <ul>
-          <li>Translates an ambiguous business question into measurable KPIs and an analysis plan.</li>
-          <li>Uses <b>SQL</b> for transparent metric definitions and <b>Python</b> for modeling/analysis.</li>
-          <li>Chooses an <b>interpretable</b> model (Logistic Regression) so drivers can be explained to stakeholders.</li>
-          <li>Ends with an <b>actionable prioritization</b> (who to target, what to do next), not just charts.</li>
-        </ul>
       </div>
+      <div class="grid">
+        <div class="chart-card full" data-aos="fade-up">
+          <h3>Funnel Trend: Leads → Quotes → Policies</h3>
+          <p>Monthly funnel shows volume growth but a persistent quote-to-policy drop-off — the key conversion lever.</p>
+          <div class="chart-wrap"><canvas id="funnelChart"></canvas></div>
+        </div>
 
-      <div class="card full">
-        <h2>SQL examples (real queries from the project)</h2>
-        <div class="two">
-          <div>
-            <h3>Funnel drop-off (leads → quotes → policies)</h3>
-            <div class="sql-block">SELECT
+        <div class="chart-card" data-aos="fade-up" data-aos-delay="50">
+          <h3>Premium by Advisor Segment</h3>
+          <p>KMeans behavioral segments show where revenue concentrates and which groups to nurture.</p>
+          <div class="chart-wrap small"><canvas id="segmentChart"></canvas></div>
+        </div>
+
+        <div class="chart-card" data-aos="fade-up" data-aos-delay="100">
+          <h3>Conversion Drivers (Model Coefficients)</h3>
+          <p>Logistic Regression coefficients (interpretable) — positive drivers increase conversion propensity.</p>
+          <div class="chart-wrap small"><canvas id="driverChart"></canvas></div>
+        </div>
+
+        <div class="chart-card" data-aos="fade-up" data-aos-delay="50">
+          <h3>Regional Premium Distribution</h3>
+          <p>Premium contribution by region (SQL aggregation) to guide territory focus.</p>
+          <div class="chart-wrap small"><canvas id="regionChart"></canvas></div>
+        </div>
+
+        <div class="chart-card" data-aos="fade-up" data-aos-delay="100">
+          <h3>Targeting Impact: Propensity Lift</h3>
+          <p>Top-20% propensity advisors convert at a higher rate than baseline — enabling prioritized outreach.</p>
+          <div class="chart-wrap small"><canvas id="liftChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="grid">
+        <div class="card" data-aos="fade-right">
+          <h3>What I Did (End-to-End)</h3>
+          <div class="flow">
+            <span class="step">Business problem</span><span class="arrow">→</span>
+            <span class="step">SQL schema + KPIs</span><span class="arrow">→</span>
+            <span class="step">Python EDA</span><span class="arrow">→</span>
+            <span class="step">Segmentation</span><span class="arrow">→</span>
+            <span class="step">Propensity model</span><span class="arrow">→</span>
+            <span class="step">Recommendations</span>
+          </div>
+          <ul>
+            <li><b>Data layer (SQL):</b> modeled <code>advisors</code>, <code>activity_logs</code>, <code>campaign_touches</code>, <code>policies</code>.</li>
+            <li><b>KPI queries:</b> activation, lead→quote→policy funnel, region/tier revenue, campaign response, prioritization list.</li>
+            <li><b>Segmentation:</b> KMeans behavioral segments (Top Performers / High Potential / Emerging / Dormant).</li>
+            <li><b>Propensity:</b> Logistic Regression (interpretable drivers) + decile lift for targeting.</li>
+            <li><b>Output:</b> executive summary with actions, expected impact, and assumptions.</li>
+          </ul>
+        </div>
+
+        <div class="card" data-aos="fade-left">
+          <h3>Why This Fits ZS Insights & Analytics</h3>
+          <div style="margin-bottom:10px">
+            <span class="tag green">Structured problem-solving</span>
+            <span class="tag">Python</span>
+            <span class="tag">SQL</span>
+            <span class="tag purple">Statistical modeling</span>
+            <span class="tag">Segmentation</span>
+            <span class="tag">Propensity scoring</span>
+            <span class="tag green">Data storytelling</span>
+            <span class="tag purple">Client-ready recommendations</span>
+            <span class="tag">KPI dashboards</span>
+          </div>
+          <ul>
+            <li>Translates an ambiguous business question into measurable KPIs and an analysis plan.</li>
+            <li>Uses <b>SQL</b> for transparent metric definitions and <b>Python</b> for modeling/analysis.</li>
+            <li>Chooses an <b>interpretable</b> model (Logistic Regression) so drivers can be explained to stakeholders.</li>
+            <li>Ends with an <b>actionable prioritization</b> (who to target, what to do next), not just charts.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sql">
+      <div class="section-head" data-aos="fade-up">
+        <div>
+          <h2>SQL & Analytics Logic</h2>
+          <p>Real SQL used in the project for KPI definition, funnel diagnosis, and advisor prioritization.</p>
+        </div>
+      </div>
+      <div class="two">
+        <div class="card" data-aos="fade-up">
+          <h3>Funnel drop-off (leads → quotes → policies)</h3>
+          <div class="sql-block"><span class="sql-label">SQL</span>SELECT
   a.month,
   SUM(a.leads_assigned) AS leads_assigned,
   SUM(a.quotes_shared)  AS quotes_shared,
   SUM(a.followups)      AS followups,
   SUM(p.policies_sold)  AS policies_sold,
-  ROUND(1.0*SUM(a.quotes_shared)/NULLIF(SUM(a.leads_assigned),0),4) AS lead_to_quote_rate,
-  ROUND(1.0*SUM(p.policies_sold)/NULLIF(SUM(a.quotes_shared),0),4)  AS quote_to_policy_rate
+  ROUND(1.0*SUM(a.quotes_shared)/
+    NULLIF(SUM(a.leads_assigned),0),4) AS lead_to_quote_rate,
+  ROUND(1.0*SUM(p.policies_sold)/
+    NULLIF(SUM(a.quotes_shared),0),4)  AS quote_to_policy_rate
 FROM activity_logs a
 LEFT JOIN policies p
   ON a.advisor_id=p.advisor_id AND a.month=p.month
 GROUP BY a.month ORDER BY a.month;</div>
-          </div>
-          <div>
-            <h3>Prioritization: high-potential, under-activated advisors</h3>
-            <div class="sql-block">-- advisors with enough leads/follow-ups but low conversion
-SELECT advisor_id, region, city_tier, leads_assigned,
-       quotes_shared, followups, policies_sold, premium_amount
+        </div>
+        <div class="card" data-aos="fade-up" data-aos-delay="80">
+          <h3>Prioritization: high-potential, under-activated advisors</h3>
+          <div class="sql-block"><span class="sql-label">SQL</span>-- advisors with enough leads/follow-ups but low conversion
+SELECT advisor_id, region, city_tier,
+       leads_assigned, quotes_shared,
+       followups, policies_sold, premium_amount
 FROM advisor_perf
 WHERE leads_assigned >= 20
   AND policies_sold &lt;= 1
   AND followups >= 10
 ORDER BY leads_assigned DESC, quotes_shared DESC
 LIMIT 50;</div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="impact">
+      <div class="section-head" data-aos="fade-up">
+        <div>
+          <h2>Business Impact & Recommendations</h2>
+          <p>From analysis to action: what leadership should do next, with measurable targeting logic.</p>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card" data-aos="fade-right">
+          <h3>Impact Snapshot</h3>
+          <div class="impact-grid">
+            <div class="impact"><div class="num"><span id="i-auc">0.811</span></div><div class="lbl">Model AUC (propensity ranking quality)</div></div>
+            <div class="impact"><div class="num"><span id="i-lift">1.10x</span></div><div class="lbl">Conversion lift in top 20% prioritized advisors</div></div>
+            <div class="impact"><div class="num">₹<span>508.7</span>M</div><div class="lbl">Premium analyzed (6-month window)</div></div>
+          </div>
+          <div style="margin-top:18px">
+            <h3 style="margin-bottom:8px">Recommended Actions</h3>
+            <div class="reco"><div class="reco-num">1</div><p><b>Prioritize top-propensity, high-lead/low-conversion advisors</b> for RM outreach using the exported action list (<code>priority_advisors.csv</code>).</p></div>
+            <div class="reco"><div class="reco-num">2</div><p><b>Fix the quote→policy leak</b> with a 24–48 hr follow-up playbook and nudges triggered after quote share.</p></div>
+            <div class="reco"><div class="reco-num">3</div><p><b>Enable the “High Potential (Nurture)” segment</b> with targeted training; track weekly activation/conversion KPIs.</p></div>
+            <div class="reco"><div class="reco-num">4</div><p><b>Measure impact</b> via A/B outreach on top deciles; track incremental conversion, premium, and cost per converted advisor.</p></div>
+          </div>
+        </div>
+
+        <div class="card" data-aos="fade-left">
+          <h3>Deliverables Produced</h3>
+          <ul>
+            <li><code>sql/01_schema.sql</code> — relational schema (advisors, activity, campaigns, policies)</li>
+            <li><code>sql/02_kpi_queries.sql</code> — 6 business KPI queries (funnel, activation, revenue, prioritization)</li>
+            <li><code>src/generate_synthetic_data.py</code> — reproducible synthetic data generator (seeded)</li>
+            <li><code>src/run_analysis.py</code> — end-to-end: SQLite load, KPI SQL, segmentation, propensity, charts/metrics</li>
+            <li><code>reports/executive_summary.md</code> — client-style insight-to-action summary</li>
+            <li><code>reports/model_metrics.json</code> + scored/prioritized CSV outputs</li>
+          </ul>
+          <div style="margin-top:16px">
+            <h3 style="margin-bottom:8px">Assumptions & Limitations</h3>
+            <div class="conf">
+              <b>Confidentiality:</b> Original/real company data could not be used due to existing company policies and confidentiality constraints. This project uses fully synthetic, patterned data for demonstration only.
+            </div>
+            <ul style="margin-top:10px">
+              <li>Propensity model is illustrative (not production-grade).</li>
+              <li>Logistic Regression chosen for interpretability (client-friendly driver explanation).</li>
+              <li>Real deployment would need time-based validation, leakage checks, calibration, and CRM/ops integration.</li>
+            </ul>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="card full" id="results">
-        <h2>Results & charts (generated from the Python run)</h2>
-        <p style="margin-top:0">These figures are produced by <code>src/run_analysis.py</code> on the synthetic dataset (end-to-end: data → SQLite/SQL → segmentation → propensity → charts).</p>
-        <div class="fig-grid">
-          <figure>
-            <img class="fig" src="figures/funnel_trend.png" alt="Monthly funnel trend chart" />
-            <figcaption><b>Funnel trend.</b> Tracks leads, quotes and policies by month to locate drop-off.</figcaption>
-          </figure>
-          <figure>
-            <img class="fig" src="figures/revenue_by_segment.png" alt="Revenue by segment chart" />
-            <figcaption><b>Premium by segment.</b> Shows where revenue concentrates and which segments to nurture.</figcaption>
-          </figure>
-          <figure>
-            <img class="fig" src="figures/propensity_drivers.png" alt="Propensity drivers chart" />
-            <figcaption><b>Conversion drivers.</b> Logistic regression coefficients (interpretable, directional impact).</figcaption>
-          </figure>
-          <figure>
-            <img class="fig" src="figures/decile_lift.png" alt="Decile lift chart" />
-            <figcaption><b>Targeting lift.</b> Conversion rate by propensity decile vs baseline — supports prioritization.</figcaption>
-          </figure>
-        </div>
-        <figure style="margin-top:18px;max-width:560px">
-          <img class="fig" src="figures/roc_curve.png" alt="ROC curve" />
-          <figcaption><b>Model ROC curve.</b> Propensity model discrimination (AUC shown in KPI card above).</figcaption>
-        </figure>
+    <footer class="footer" data-aos="fade-up">
+      <div>
+        <div><b>Prakamya Osho</b> · <a href="https://github.com/Prakamyaosho/advisor-growth-analytics" target="_blank" rel="noopener">GitHub Repo</a> · <a href="https://www.linkedin.com/in/prakamya-o-4025641aa/" target="_blank" rel="noopener">LinkedIn</a></div>
+        <div style="margin-top:6px">Built as a ZS Insights & Analytics / Decision Analytics portfolio case study. Synthetic data only.</div>
       </div>
-
-      <div class="card">
-        <h2>Recommendations (client-style)</h2>
-        <ul>
-          <li><b>Prioritize the top-propensity, high-lead/low-conversion advisors</b> for RM outreach (action list exported as <code>reports/priority_advisors.csv</code>).</li>
-          <li><b>Fix the quote→policy leak</b> with a 24–48 hr follow-up playbook and nudges triggered after quote share.</li>
-          <li><b>Enable the “High Potential (Nurture)” segment</b> with targeted training; track weekly activation/conversion KPIs.</li>
-          <li><b>Measure impact</b> via A/B outreach on top deciles; track incremental conversion, premium, and cost per converted advisor.</li>
-        </ul>
+      <div style="text-align:right">
+        <div style="color:#b9cbe6">Dynamic UI powered by GitHub open-source plugins:</div>
+        <div style="margin-top:4px">tsParticles · Chart.js · AOS · CountUp.js · Vanilla-Tilt.js</div>
       </div>
-
-      <div class="card">
-        <h2>Assumptions & limitations</h2>
-        <div class="conf">
-          <b>Confidentiality:</b> Original/real company data could not be used due to existing company policies and confidentiality constraints. This project uses fully synthetic, patterned data for demonstration only.
-        </div>
-        <ul>
-          <li>Propensity model is illustrative (not production-grade).</li>
-          <li>Logistic Regression chosen for interpretability (client-friendly driver explanation).</li>
-          <li>Real deployment would need time-based validation, leakage checks, calibration, and CRM/ops integration.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="footer">
-      <div><b>Prakamya Osho</b> · <a href="https://github.com/Prakamyaosho/advisor-growth-analytics" target="_blank" rel="noopener">github.com/Prakamyaosho/advisor-growth-analytics</a> · <a href="https://www.linkedin.com/in/prakamya-o-4025641aa/" target="_blank" rel="noopener">LinkedIn</a></div>
-      <div style="margin-top:6px">Built as a ZS Insights & Analytics / Decision Analytics portfolio case study. Synthetic data only.</div>
-    </div>
+    </footer>
   </div>
 
   <script>
-    fetch('model_metrics.json').then(r=>r.ok?r.json():null).then(m=>{
-      if(!m) return;
-      const pct = x => (x*100).toFixed(1)+'%';
-      document.getElementById('k-auc').textContent = (m.auc||0).toFixed(3);
-      document.getElementById('k-lift').textContent = (m.top20_lift_vs_baseline||0).toFixed(2)+'x';
-      document.getElementById('k-activation').textContent = pct(m.baseline_conversion_rate||0);
-    }).catch(()=>{});
+    // Data from actual Python+SQL run
+    const metrics = { auc: 0.8109868280716723, baseline_conversion_rate: 0.9013461538461538, top20_conversion_rate: 0.9942307692307693, top20_lift_vs_baseline: 1.1030509921058247 };
+    const funnel = {
+      labels: ['2025-07','2025-08','2025-09','2025-10','2025-11','2025-12'],
+      leads: [49863,52058,54686,56225,58705,60891],
+      quotes:[16460,17834,19562,20811,22606,23991],
+      followups:[21444,23363,25556,27171,29172,31098],
+      policies:[3438,3721,4196,4629,4943,5395]
+    };
+    const segments = {
+      labels:['Top Performers','High Potential (Nurture)','Emerging / Low Activity','Dormant'],
+      premium:[180743764.37,148206639.9,135570319.32,44181945.86],
+      n:[788,1346,1771,1295]
+    };
+    const regions = { labels:['North','South','West','East','Central'], premium:[135557117,121520310,109316237,83659993,58649013] };
+    const drivers = {
+      labels:['Quotes shared','Logins','Follow-up rate','Campaign touches','Training hrs','Followups','Quote rate','Leads assigned','Campaign resp. rate','Campaign responses'],
+      values:[1.2286,0.4141,0.3560,0.3347,0.3280,0.2910,-0.4211,-0.3781,-0.2240,-0.0558]
+    };
+
+    // AOS
+    AOS.init({ once: true, duration: 700, offset: 60, easing: 'ease-out-cubic' });
+
+    // tsParticles
+    tsParticles.load('tsparticles', {
+      fullScreen: { enable: false },
+      background: { color: 'transparent' },
+      fpsLimit: 60,
+      particles: {
+        number: { value: 55, density: { enable: true, area: 900 } },
+        color: { value: ['#60a5fa', '#6ee7b7', '#a78bfa'] },
+        links: { enable: true, color: '#6ea8ff', opacity: 0.12, distance: 140, width: 1 },
+        move: { enable: true, speed: 0.8, outModes: { default: 'out' } },
+        opacity: { value: { min: 0.15, max: 0.45 } },
+        size: { value: { min: 1, max: 3 } }
+      },
+      interactivity: {
+        events: { onHover: { enable: true, mode: 'grab' }, resize: true },
+        modes: { grab: { distance: 170, links: { opacity: 0.25 } } }
+      },
+      detectRetina: true
+    });
+
+    // CountUp
+    const makeCounter = (id, end, opts={}) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const c = new countUp.CountUp(id, end, { duration: 2.2, enableScrollSpy: true, scrollSpyOnce: true, ...opts });
+      if (!c.error) c.start(); else el.textContent = end;
+    };
+    makeCounter('k-advisors', 5200, { separator: ',' });
+    makeCounter('k-activation', 90.1, { decimalPlaces: 1, suffix: '%' });
+    makeCounter('k-auc', 0.811, { decimalPlaces: 3 });
+    makeCounter('k-lift', 1.10, { decimalPlaces: 2, suffix: 'x' });
+    makeCounter('mini-policies', 26322, { separator: ',' });
+    makeCounter('mini-active', 4687, { separator: ',' });
+
+    // VanillaTilt
+    if (window.VanillaTilt) {
+      VanillaTilt.init(document.querySelectorAll('[data-tilt]'), { max: 6, speed: 400, glare: true, 'max-glare': 0.06 });
+    }
+
+    // Chart defaults
+    Chart.defaults.color = '#b9cbe6';
+    Chart.defaults.borderColor = 'rgba(148,163,184,0.12)';
+    Chart.defaults.font.family = "Inter, system-ui, -apple-system, sans-serif";
+    const grid = { color: 'rgba(148,163,184,0.10)' };
+
+    // Funnel chart
+    new Chart(document.getElementById('funnelChart'), {
+      type: 'line',
+      data: {
+        labels: funnel.labels,
+        datasets: [
+          { label: 'Leads Assigned', data: funnel.leads, borderColor: '#60a5fa', backgroundColor: 'rgba(96,165,250,.12)', tension:.35, fill:true, pointRadius:3 },
+          { label: 'Follow-ups', data: funnel.followups, borderColor: '#a78bfa', backgroundColor: 'rgba(167,139,250,.10)', tension:.35, fill:true, pointRadius:3 },
+          { label: 'Quotes Shared', data: funnel.quotes, borderColor: '#fbbf24', backgroundColor: 'rgba(251,191,36,.08)', tension:.35, fill:true, pointRadius:3 },
+          { label: 'Policies Sold', data: funnel.policies, borderColor: '#6ee7b7', backgroundColor: 'rgba(110,231,183,.10)', tension:.35, fill:true, pointRadius:3 }
+        ]
+      },
+      options: { responsive:true, maintainAspectRatio:false, interaction:{mode:'index',intersect:false}, plugins:{legend:{position:'top'}}, scales:{x:{grid:{display:false}}, y:{grid:grid, beginAtZero:true}} }
+    });
+
+    // Segment chart
+    new Chart(document.getElementById('segmentChart'), {
+      type: 'bar',
+      data: { labels: segments.labels, datasets: [{ label: 'Premium (₹)', data: segments.premium, backgroundColor: ['#6ee7b7','#60a5fa','#a78bfa','#f472b6'], borderRadius:8, borderSkipped:false }] },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>'₹'+(c.raw/1e7).toFixed(2)+' Cr'}}}, scales:{x:{grid:{display:false}}, y:{grid:grid, ticks:{callback:(v)=>'₹'+(v/1e7).toFixed(0)+'Cr'}}} }
+    });
+
+    // Drivers chart
+    new Chart(document.getElementById('driverChart'), {
+      type: 'bar',
+      data: { labels: drivers.labels, datasets: [{ label:'Coefficient', data: drivers.values, backgroundColor: drivers.values.map(v=>v>=0?'rgba(110,231,183,.8)':'rgba(251,113,133,.8)'), borderRadius:6, borderSkipped:false }] },
+      options: { indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{grid:grid}, y:{grid:{display:false}}} }
+    });
+
+    // Region chart
+    new Chart(document.getElementById('regionChart'), {
+      type: 'doughnut',
+      data: { labels: regions.labels, datasets: [{ data: regions.premium, backgroundColor:['#60a5fa','#6ee7b7','#a78bfa','#fbbf24','#f472b6'], borderColor:'#0d1428', borderWidth:3, hoverOffset:8 }] },
+      options: { responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{legend:{position:'right'}, tooltip:{callbacks:{label:(c)=> c.label+': ₹'+(c.raw/1e7).toFixed(2)+' Cr'}}} }
+    });
+
+    // Lift chart
+    new Chart(document.getElementById('liftChart'), {
+      type: 'bar',
+      data: {
+        labels:['Baseline conversion','Top 20% by propensity'],
+        datasets:[{ label:'Conversion rate', data:[metrics.baseline_conversion_rate*100, metrics.top20_conversion_rate*100], backgroundColor:['rgba(96,165,250,.75)','rgba(110,231,183,.85)'], borderRadius:10, borderSkipped:false, barThickness:70 }]
+      },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>c.raw.toFixed(2)+'%'}}}, scales:{x:{grid:{display:false}}, y:{grid:grid, beginAtZero:true, max:100, ticks:{callback:(v)=>v+'%'}}} }
+    });
   </script>
 </body>
 </html>
