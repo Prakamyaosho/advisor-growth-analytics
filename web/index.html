@@ -20,9 +20,10 @@
       --line:rgba(120,160,255,.14); --glow:0 10px 40px rgba(96,165,250,.18);
     }
     *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(1200px 600px at 10% -10%, rgba(96,165,250,.18), transparent 60%), radial-gradient(900px 500px at 90% 10%, rgba(167,139,250,.16), transparent 60%), linear-gradient(180deg,#070b18 0%,#0d1428 100%);color:var(--text);line-height:1.55;overflow-x:hidden}
+    html{scroll-behavior:smooth;background:#070b18;color-scheme:dark}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background-color:#070b18;background-image:radial-gradient(1200px 600px at 10% -10%, rgba(96,165,250,.18), transparent 60%), radial-gradient(900px 500px at 90% 10%, rgba(167,139,250,.16), transparent 60%), linear-gradient(180deg,#070b18 0%,#0d1428 100%);color:#eef3ff;line-height:1.55;overflow-x:hidden;min-height:100vh}
     #tsparticles{position:fixed;inset:0;z-index:0;pointer-events:none}
+    #tsparticles canvas{background:transparent !important}
     .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 70px;position:relative;z-index:2}
     .nav{display:flex;justify-content:space-between;align-items:center;padding:10px 0 6px;position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(7,11,24,.85),rgba(7,11,24,.35));border-bottom:1px solid rgba(255,255,255,.04);margin:-28px -22px 0;padding:14px 22px}
     .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}
