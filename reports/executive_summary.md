@@ -31,5 +31,5 @@ A distributor channel has 5,000+ advisors, but activation and premium conversion
 4. **Measure impact:** A/B test outreach on top-propensity deciles; track incremental conversion, premium, and cost per converted advisor.
 
 ## Assumptions & limitations
-- Synthetic, patterned data; results are illustrative.
+- Original/real company data could not be used due to existing company policies and confidentiality constraints; this analysis uses fully synthetic, patterned data for demonstration only.
 - Logistic regression used for interpretability (client-friendly). Production would require time-based validation, leakage checks, calibration, and CRM integration.

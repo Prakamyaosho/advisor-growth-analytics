@@ -73,7 +73,7 @@ Outputs:
 - **SQL KPIs**: transparent metric definitions that business teams can audit.
 
 ## Assumptions & limitations
-- Data is synthetic and patterned for demonstration.
+- Original/real company data could not be used due to existing company policies and confidentiality constraints; this project uses fully synthetic, patterned data for demonstration only.
 - Propensity model is illustrative (not production-grade).
 - Real deployment would require leakage checks, time-based validation, and CRM/ops integration.
 
